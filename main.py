@@ -22,10 +22,12 @@ def print_usage() -> None:
     print("Использование:")
     print("  python main.py upload <путь_к_файлу> <имя_бакета> [опции]")
     print("  python main.py test [опции]")
+    print("  python main.py web [опции]")
     print()
     print("Команды:")
     print("  upload <файл> <бакет>  Загрузить файл в Supabase Storage")
     print("  test                   Проверить подключение к Supabase")
+    print("  web                    Запустить веб-интерфейс Gradio")
     print()
     print("Опции:")
     print(
@@ -37,6 +39,7 @@ def print_usage() -> None:
     )
     print("  --test-connection          Проверить подключение перед загрузкой")
     print("  --verbose                  Включить подробное логирование")
+    print("  --port <порт>              Порт для веб-интерфейса (по умолчанию: 7860)")
     print()
     print("Переменные окружения:")
     print("  API_URL                   URL вашего проекта Supabase")
@@ -46,6 +49,7 @@ def print_usage() -> None:
     print("  python main.py upload document.pdf my-bucket")
     print("  python main.py upload image.jpg photos --storage-path profile.jpg")
     print("  python main.py test --verbose")
+    print("  python main.py web --port 8080")
 
 
 def upload_file(args: list[str]) -> None:
@@ -183,6 +187,52 @@ def test_connection(args: list[str]) -> None:
         sys.exit(1)
 
 
+def run_web_ui(args: list[str]) -> None:
+    """Запустить веб-интерфейс Gradio."""
+    port = 7860
+    verbose = False
+
+    i = 0
+    while i < len(args):
+        arg = args[i]
+        if arg == "--port" and i + 1 < len(args):
+            try:
+                port = int(args[i + 1])
+            except ValueError:
+                print(f"❌ Ошибка: некорректный порт {args[i + 1]}")
+                sys.exit(1)
+            i += 2
+        elif arg == "--verbose":
+            verbose = True
+            i += 1
+        else:
+            print(f"❌ Ошибка: Неизвестная опция {arg}")
+            sys.exit(1)
+
+    setup_logging(verbose)
+
+    try:
+        from gradio_app import create_app
+
+        print(f"🚀 Запуск веб-интерфейса Gradio на http://localhost:{port}")
+        print("Нажмите Ctrl+C для остановки")
+        print()
+
+        app = create_app()
+        app.launch(
+            server_name="0.0.0.0",
+            server_port=port,
+            show_error=True,
+        )
+    except ImportError as e:
+        print(f"❌ Ошибка: не удалось импортировать gradio_app: {e}")
+        print("Убедитесь, что gradio установлен: uv sync")
+        sys.exit(1)
+    except ConfigurationError as e:
+        print(f"❌ Ошибка конфигурации: {e}")
+        sys.exit(1)
+
+
 def main() -> None:
     """Основная точка входа CLI."""
     if len(sys.argv) < 2:
@@ -196,6 +246,8 @@ def main() -> None:
         upload_file(args)
     elif command == "test":
         test_connection(args)
+    elif command == "web":
+        run_web_ui(args)
     elif command in ["help", "-h", "--help"]:
         print_usage()
     else:

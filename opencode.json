@@ -3,7 +3,7 @@
   "mcp": {
     "supabase": {
       "type": "remote",
-      "url": "http://10.10.10.50:54321/mcp",
+      "url": "http://127.0.0.1:54321/mcp",
       "enabled": true
     }
   }

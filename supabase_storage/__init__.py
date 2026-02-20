@@ -10,6 +10,16 @@ from .exceptions import (
     BucketNotFoundError,
     InvalidFileError,
 )
+from .auth import (
+    UserManager,
+    User,
+    FilePermission,
+    AuthError,
+    InvalidCredentialsError,
+    UserNotFoundError,
+    PermissionDeniedError,
+    verify_password_strength,
+)
 
 __all__ = [
     "SupabaseClient",
@@ -20,4 +30,12 @@ __all__ = [
     "FileNotFoundError",
     "BucketNotFoundError",
     "InvalidFileError",
+    "UserManager",
+    "User",
+    "FilePermission",
+    "AuthError",
+    "InvalidCredentialsError",
+    "UserNotFoundError",
+    "PermissionDeniedError",
+    "verify_password_strength",
 ]

@@ -39,7 +39,36 @@ uv run ruff check --select I          # Проверить только поря
 
 ## Обзор проекта
 
-Консольная утилита Python для загрузки файлов в Supabase Storage и получения URL.
+Консольная утилита и веб-интерфейс Python для загрузки файлов в Supabase Storage с системой авторизации и управления пользователями.
+
+### Структура проекта
+
+```
+sup/
+├── main.py                    # CLI точка входа
+├── gradio_app.py              # Веб-интерфейс
+├── supabase_storage/
+│   ├── __init__.py           # Экспорт классов
+│   ├── client.py             # Клиент Supabase
+│   ├── uploader.py           # Загрузка файлов
+│   ├── auth.py               # Управление пользователями
+│   └── exceptions.py         # Исключения
+├── tests/                    # Тесты
+└── README.md                 # Документация
+```
+
+### Команды
+
+```bash
+# CLI загрузка
+uv run python main.py upload <файл> <бакет>
+
+# Проверка подключения
+uv run python main.py test
+
+# Веб-интерфейс
+uv run python main.py web [--port 7860]
+```
 
 ## Рекомендации по стилю кода
 

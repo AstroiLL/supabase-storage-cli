@@ -182,3 +182,53 @@ class FileUploader:
         }
 
         return content_types.get(extension, "application/octet-stream")
+
+    def list_files(
+        self, bucket_name: str, path: str = "", limit: int = 100, offset: int = 0
+    ) -> list[dict]:
+        """Получить список файлов из бакета Supabase Storage.
+
+        Args:
+            bucket_name: Имя бакета.
+            path: Путь внутри бакета для поиска.
+            limit: Максимальное количество файлов.
+            offset: Смещение для пагинации.
+
+        Returns:
+            Список словарей с информацией о файлах.
+
+        Raises:
+            BucketNotFoundError: Если бакет не существует.
+        """
+        try:
+            self.validate_bucket(bucket_name)
+
+            response = self.client.client.storage.from_(bucket_name).list(
+                path=path, options={"limit": limit, "offset": offset}
+            )
+
+            files = []
+            if isinstance(response, list):
+                for item in response:
+                    if isinstance(item, dict):
+                        if item.get("id"):  # Это файл, не папка
+                            files.append(
+                                {
+                                    "name": item.get("name", ""),
+                                    "id": item.get("id", ""),
+                                    "updated_at": item.get("updated_at", ""),
+                                    "created_at": item.get("created_at", ""),
+                                    "last_accessed_at": item.get(
+                                        "last_accessed_at", ""
+                                    ),
+                                    "metadata": item.get("metadata", {}),
+                                }
+                            )
+
+            return files
+
+        except Exception as e:
+            if isinstance(e, BucketNotFoundError):
+                raise
+            logger.error(f"Ошибка получения списка файлов из {bucket_name}: {e}")
+            raise

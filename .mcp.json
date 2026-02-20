@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "supabase": {
+      "type": "http",
+      "url": "http://10.10.10.50:54321/mcp"
+    }
+  }
+}
